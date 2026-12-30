@@ -1,0 +1,111 @@
+{
+  "manifestVersion": 2,
+  "id": "agent-failover",
+  "name": "Agent Failover · 额度用完自动换 AI",
+  "version": "1.0.0",
+  "description": "When a bot's chat hits its usage limit, continue it on another agent that still has usage, then go back when the limit resets. 额度用完时自动换到还有额度的 AI 接着跑，恢复后再换回来。",
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "failover.check",
+        "title": "Failover: check now · 自动换 AI：立即检查"
+      },
+      {
+        "id": "failover.preview",
+        "title": "Failover: preview, change nothing · 自动换 AI：只看不换"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "failover",
+        "text": "Failover",
+        "icon": "refresh",
+        "tooltip": "Agent Failover · 额度用完自动换 AI",
+        "command": "failover.preview"
+      }
+    ],
+    "settings": [
+      {
+        "key": "enabled",
+        "title": "Switch automatically · 自动切换",
+        "type": "boolean",
+        "default": true,
+        "description": "Off: only watch, never switch. 关掉后只监看，不切换。"
+      },
+      {
+        "key": "order",
+        "title": "Backup order · 备用顺序",
+        "type": "string",
+        "default": "claude,codex,antigravity",
+        "description": "Agent ids, comma-separated. The first with usage left is used. 从左到右找第一个还有额度的 AI。"
+      },
+      {
+        "key": "maxUsed",
+        "title": "Skip a backup used more than (%) · 备用已用超过多少就跳过（%）",
+        "type": "integer",
+        "default": 90,
+        "minimum": 50,
+        "maximum": 99
+      },
+      {
+        "key": "bots",
+        "title": "Only these bots · 只管这些 bot",
+        "type": "string",
+        "default": "",
+        "description": "Bot names, comma-separated. Empty means all. 填 bot 名字，留空表示全部。"
+      },
+      {
+        "key": "firstRecovered",
+        "title": "When all are out, use whichever returns first · 全部用完后，谁先恢复就用谁",
+        "type": "boolean",
+        "default": true,
+        "description": "Off: wait for the agent the chat last ran on. 关掉后，等最后执行的那个 AI 恢复。"
+      },
+      {
+        "key": "restore",
+        "title": "Return to the original agent after its reset · 额度恢复后换回原来的 AI",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "language",
+        "title": "Language · 语言",
+        "type": "string",
+        "default": "auto",
+        "enum": [
+          "auto",
+          "en",
+          "zh"
+        ],
+        "enumLabels": [
+          "System · 跟随系统",
+          "English",
+          "中文"
+        ]
+      }
+    ]
+  },
+  "license": "MIT",
+  "repository": "https://github.com/Yuni-dev-00/orca-agent-failover",
+  "author": {
+    "name": "Yuni-dev-00",
+    "url": "https://github.com/Yuni-dev-00"
+  }
+}
